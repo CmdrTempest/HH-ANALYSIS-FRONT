@@ -1,39 +1,32 @@
-using System;
 using System.Collections.Generic;
-using System.Net.Http;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace hh_analysis_frontend;
 
-public class JobOffersService
+public sealed class JobOffersService
 {
-    private readonly HttpClient _httpClient;
-    private readonly JsonSerializerOptions _jsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    private readonly ApiClient _apiClient;
 
-    public JobOffersService(HttpClient? httpClient = null)
+    public JobOffersService(ApiClient apiClient)
     {
-        _httpClient = httpClient ?? new HttpClient
-        {
-            BaseAddress = new Uri("http://localhost:5110/")
-        };
+        _apiClient = apiClient ?? throw new System.ArgumentNullException(nameof(apiClient));
     }
 
     public async Task<IReadOnlyList<JobOffer>> GetJobOffersAsync(int skip = 0, int take = 50, CancellationToken cancellationToken = default)
     {
         var path = $"api/job-offers?skip={skip}&take={take}";
-
-        using var response = await _httpClient.GetAsync(path, cancellationToken);
-        response.EnsureSuccessStatusCode();
-
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        var items = await JsonSerializer.DeserializeAsync<List<JobOffer>>(stream, _jsonOptions, cancellationToken);
-
+        var items = await _apiClient.GetJsonAsync<System.Collections.Generic.List<JobOffer>>(path, cancellationToken);
         return items ?? [];
+    }
+
+    public Task<JobOffer?> GetJobOfferAsync(System.Guid id, CancellationToken cancellationToken = default)
+        => _apiClient.GetJsonAsync<JobOffer>($"api/job-offers/{id:D}", cancellationToken);
+
+    public Task<JobOffer?> GetJobOfferByHhIdAsync(string hhId, CancellationToken cancellationToken = default)
+    {
+        var safe = System.Uri.EscapeDataString(hhId ?? string.Empty);
+        return _apiClient.GetJsonAsync<JobOffer>($"api/job-offers/hh/{safe}", cancellationToken);
     }
 }
 

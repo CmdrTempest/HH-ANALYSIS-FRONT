@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "Tgx/1dWbxns=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\user\\Downloads\\DIPLOM\\HH-ANALYSIS-FRONT\\hh-analysis-frontend.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\user\\.nuget\\packages\\microsoft.web.webview2\\1.0.2592.51\\microsoft.web.webview2.1.0.2592.51.nupkg.sha512"
+  ],
+  "logs": []
+}
